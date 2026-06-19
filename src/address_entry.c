@@ -8,10 +8,12 @@
 struct AddressEntry *address_entry_new(char *name, char *surname, char *email,
 				       char *phone)
 {
-	struct AddressEntry *entry = calloc(1, sizeof(struct AddressEntry));
-	if (entry == NULL) {
+	struct AddressEntry *entry =
+		(struct AddressEntry *)calloc(1, sizeof(struct AddressEntry));
+
+	if (entry == NULL)
 		die("calloc");
-	}
+
 
 	entry->name = name ? strdup(name) : NULL;
 	entry->surname = surname ? strdup(surname) : NULL;
