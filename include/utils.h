@@ -15,7 +15,6 @@
 void load_default_data(struct Node **book);
 
 void die(const char *msg);
-void mfree(void *ptr);
 void *mcalloc(size_t nmemb, size_t size);
 
 #endif

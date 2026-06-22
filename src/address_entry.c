@@ -32,14 +32,23 @@ void address_entry_print(struct AddressEntry *entry)
 
 void address_entry_free(struct AddressEntry *entry)
 {
-	if (entry->name)
-		mfree(entry->name);
-	if (entry->surname)
-		mfree(entry->surname);
-	if (entry->email)
-		mfree(entry->email);
-	if (entry->phone)
-		mfree(entry->phone);
+	if (entry->name) {
+		free(entry->name);
+		entry->name = NULL;
+	}
+	if (entry->surname) {
+		free(entry->surname);
+		entry->surname = NULL;
+	}
+	if (entry->email) {
+		free(entry->email);
+		entry->email = NULL;
+	}
+	if (entry->phone) {
+		free(entry->phone);
+		entry->phone = NULL;
+	}
 
-	mfree(entry);
+	free(entry);
+	entry = NULL;
 }

@@ -1,6 +1,7 @@
 #include "../include/interface.h"
 #include "../include/utils.h"
 #include <signal.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -128,11 +129,15 @@ static int get_add_input(struct Node **book)
 
 		if (strlen(pos_str) == 0) {
 			pos = 0;
-			mfree(pos_str);
+			free(pos_str);
+			pos_str = NULL;
 			break;
 		} else {
-			pos = atoi(pos_str);
-			mfree(pos_str);
+			char *endptr;
+			errno = 0;
+			pos = strtol(pos_str, &endptr, 10);
+			free(pos_str);
+			pos_str = NULL;
 		}
 	}
 
@@ -144,11 +149,16 @@ static int get_add_input(struct Node **book)
 	}
 
 cleanup:
-	mfree(pos_str);
-	mfree(name);
-	mfree(surname);
-	mfree(email);
-	mfree(phone);
+	free(pos_str);
+	pos_str = NULL;
+	free(name);
+	name = NULL;
+	free(surname);
+	surname = NULL;
+	free(email);
+	email = NULL;
+	free(phone);
+	phone = NULL;
 
 	if (!running && new_entry != NULL) {
 		address_entry_free(new_entry);
@@ -179,22 +189,28 @@ static void get_delete_input(struct Node **book)
 
 		if (strlen(pos_str) == 0) {
 			pos = -1;
-			mfree(pos_str);
+			free(pos_str);
+			pos_str = NULL;
 			break;
 		}
 
 		if (strcmp(pos_str, "ALL") == 0) {
 			pos = 0;
-			mfree(pos_str);
+			free(pos_str);
+			pos_str = NULL;
 			break;
 		}
 
-		pos = atoi(pos_str);
+		char *endptr;
+		errno = 0;
+		pos = strtol(pos_str, &endptr, 10);
+
 		if (pos > linked_list_len(book)) {
 			printf("Index out of range\n");
 			pos = -1;
 		}
-		mfree(pos_str);
+		free(pos_str);
+		pos_str = NULL;
 	}
 
 	if (linked_list_len(book) == 0) {
@@ -241,7 +257,8 @@ static void get_find_input(struct Node **book)
 			break;
 		}
 
-		mfree(option);
+		free(option);
+		option = NULL;
 	}
 
 	query = get_input_str("Query ['ENTER to cancel']: ", true);
@@ -250,7 +267,10 @@ static void get_find_input(struct Node **book)
 	}
 
 	if (strcmp(option, "index") == 0) {
-		int pos = atoi(query);
+		char *endptr;
+		errno = 0;
+		int pos = strtol(query, &endptr, 10);
+
 		if (pos < 1)
 			goto done;
 
@@ -273,9 +293,12 @@ static void get_find_input(struct Node **book)
 
 done:
 	linked_list_free(result);
-	mfree(option);
-	mfree(next);
-	mfree(query);
+	free(option);
+	option = NULL;
+	free(next);
+	next = NULL;
+	free(query);
+	query = NULL;
 }
 
 
@@ -286,7 +309,8 @@ static char *get_input_str(const char *prompt, bool allow_empty)
 		printf("%s", prompt);
 		if (fgets(input, MAX_INPUT_LEN, stdin) == NULL) {
 			running = 0;
-			mfree(input);
+			free(input);
+			input = NULL;
 			return NULL;
 		}
 
@@ -309,7 +333,8 @@ static char *get_input_str(const char *prompt, bool allow_empty)
 	}
 
 	if (!running) {
-		mfree(input);
+		free(input);
+		input = NULL;
 		return NULL;
 	}
 

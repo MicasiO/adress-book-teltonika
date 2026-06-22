@@ -73,7 +73,8 @@ struct Node **linked_list_delete_first(struct Node **head)
 	struct Node *temp = *head;
 	*head = temp->next;
 	address_entry_free(temp->data);
-	mfree(temp);
+	free(temp);
+	temp = NULL;
 
 	return head;
 }
@@ -86,7 +87,8 @@ struct Node **linked_list_delete_end(struct Node **head)
 	struct Node *temp = *head;
 	if (temp->next == NULL) {
 		address_entry_free(temp->data);
-		mfree(temp);
+		free(temp);
+		temp = NULL;
 		*head = NULL;
 		return head;
 	}
@@ -96,7 +98,7 @@ struct Node **linked_list_delete_end(struct Node **head)
 	}
 
 	address_entry_free(temp->next->data);
-	mfree(temp->next);
+	free(temp->next);
 	temp->next = NULL;
 
 	return head;
@@ -122,7 +124,7 @@ int linked_list_delete_at(struct Node **head, int pos)
 
 	struct Node *next = temp->next->next;
 	address_entry_free(temp->next->data);
-	mfree(temp->next);
+	free(temp->next);
 	temp->next = next;
 
 	return pos;
@@ -138,7 +140,8 @@ void linked_list_free(struct Node *head)
 		temp = head;
 		head = head->next;
 		address_entry_free(temp->data);
-		mfree(temp);
+		free(temp);
+		temp = NULL;
 	}
 }
 

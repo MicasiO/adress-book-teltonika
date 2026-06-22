@@ -44,13 +44,6 @@ void die(const char *msg)
 	exit(EXIT_FAILURE);
 }
 
-void mfree(void *ptr)
-{
-	if (ptr != NULL) {
-		free(ptr);
-		ptr = NULL;
-	}
-}
 
 void *mcalloc(size_t nmemb, size_t size)
 {

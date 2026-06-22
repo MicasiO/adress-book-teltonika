@@ -1,18 +1,34 @@
-CC = gcc
+CC := gcc
+CFLAGS := -g -Wall 
 
-SRC = $(wildcard src/*.c)
-OBJ=$(SRC:%.c=%.o)
-OUT = addressbook
+RM := rm -rf
 
-CFLAGS= -g -Wall 
 
-all: test
+SRC_DIR := ./src
+BUILD_DIR := ./build
+
+SRC := $(wildcard $(SRC_DIR)/*.c)
+
+
+OBJ := $(patsubst $(SRC_DIR)/%.c, $(BUILD_DIR)/%.o, $(SRC))
+
+OUT := addressbook
+
+all: $(OUT)
+
+$(OUT): $(OBJ)
+	$(CC) $(CFLAGS) $(OBJ) -o $(OUT)
 
 test:
 	$(CC) $(CFLAGS) $(SRC) -o $(OUT)
 
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
+	mkdir -p $(dir $@)
+	$(CC) $ $(CFLAGS) -c $< -o $@
+
+.PHONY: clean
 clean:
-	rm -f $(OUT)
+	$(RM) $(BUILD_DIR) $(OUT) 
 
 
 
