@@ -6,9 +6,7 @@
 
 struct Node *linked_list_create(struct AddressEntry *entry)
 {
-	struct Node *node = (struct Node *)calloc(1, sizeof(struct Node));
-	if (node == NULL)
-		die("calloc");
+	struct Node *node = (struct Node *)mcalloc(1, sizeof(struct Node));
 
 	node->data = entry;
 	node->next = NULL;
@@ -57,11 +55,8 @@ void linked_list_insert_at(struct Node **head, struct AddressEntry *entry,
 		temp = temp->next;
 	}
 
-	if (temp == NULL) {
-		printf("Linked list insert_at: position out of range\n");
-		mfree(node);
-		return;
-	}
+	if (temp == NULL)
+		die("Linked list insert_at: position out of range\n");
 
 	node->next = temp->next;
 	temp->next = node;
@@ -70,10 +65,8 @@ void linked_list_insert_at(struct Node **head, struct AddressEntry *entry,
 
 void linked_list_delete_first(struct Node **head)
 {
-	if (*head == NULL) {
-		printf("Linked list delete_first: list is empty\n");
-		return;
-	}
+	if (*head == NULL)
+		die("Linked list delete_first: list is empty\n");
 
 	struct Node *temp = *head;
 	*head = temp->next;
@@ -83,10 +76,8 @@ void linked_list_delete_first(struct Node **head)
 
 void linked_list_delete_end(struct Node **head)
 {
-	if (*head == NULL) {
-		printf("Linked list delete_end: list is empty\n");
-		return;
-	}
+	if (*head == NULL)
+		die("Linked list delete_end: list is empty\n");
 
 	struct Node *temp = *head;
 	if (temp->next == NULL) {
@@ -107,10 +98,8 @@ void linked_list_delete_end(struct Node **head)
 
 void linked_list_delete_at(struct Node **head, int pos)
 {
-	if (*head == NULL) {
-		printf("Linked list delete_at: list is empty\n");
-		return;
-	}
+	if (*head == NULL)
+		die("Linked list delete_at: list is empty\n");
 
 	struct Node *temp = *head;
 	if (pos == 0) {
@@ -122,10 +111,8 @@ void linked_list_delete_at(struct Node **head, int pos)
 		temp = temp->next;
 	}
 
-	if (temp == NULL || temp->next == NULL) {
-		printf("Linked list delete_at: position out of range\n");
-		return;
-	}
+	if (temp == NULL || temp->next == NULL)
+		die("Linked list delete_at: position out of range\n");
 
 	struct Node *next = temp->next->next;
 	address_entry_free(temp->next->data);
@@ -147,21 +134,61 @@ void linked_list_free(struct Node *head)
 	}
 }
 
-void linked_list_print(struct Node *head)
+void linked_list_print(struct Node **head)
 {
-	printf(BOLD "ADDRESS BOOK:\n\n" RESET);
-	if (head == NULL) {
+	printf("-----------------------------------------------------------\n\n");
+	if (head == NULL || *head == NULL) {
 		printf("Empty\n");
-		return;
+		goto done;
 	}
 
-	struct Node *temp = head;
+
+	unsigned int i = 1;
+	struct Node *temp = *head;
 	while (temp != NULL) {
+		printf(ITALIC "%d." RESET, i);
 		address_entry_print(temp->data);
 
 		temp = temp->next;
 
+		i++;
 		if (temp != NULL)
 			printf("\n");
 	}
+
+done:
+
+	printf("\n-----------------------------------------------------------\n");
 }
+
+int linked_list_len(struct Node **head)
+{
+	int len = 0;
+
+	struct Node *temp = *head;
+
+	while (temp != NULL) {
+		len += 1;
+		temp = temp->next;
+	}
+
+	return len;
+}
+
+struct Node *linked_list_find_pos(struct Node **head, int pos)
+{
+	if (*head == NULL) {
+		return NULL;
+	}
+
+	struct Node *temp = *head;
+	for (int i = 0; i < pos; i++) {
+		temp = temp->next;
+		if (temp == NULL) {
+			return NULL;
+		}
+	}
+
+	return temp;
+}
+// struct Node **linked_list_find_str(struct Node **head);
