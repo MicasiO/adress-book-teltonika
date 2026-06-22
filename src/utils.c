@@ -12,8 +12,10 @@ void die(const char *msg)
 
 void mfree(void *ptr)
 {
-	free(ptr);
-	ptr = NULL;
+	if (ptr != NULL) {
+		free(ptr);
+		ptr = NULL;
+	}
 }
 
 

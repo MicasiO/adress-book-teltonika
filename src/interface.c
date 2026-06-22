@@ -66,6 +66,8 @@ static int get_command_input(struct Node **book)
 		get_add_input(book);
 	} else if (strcmp(input, "delete") == 0) {
 		get_delete_input(book);
+	} else if (strcmp(input, "find") == 0) {
+		get_find_input(book);
 	} else if (strcmp(input, "quit") == 0) {
 		return 0;
 	}
@@ -183,27 +185,56 @@ static void get_find_input(struct Node **book)
 
 	struct Node *result = NULL;
 
-	char *query = get_input_str(
-		"Query (number to find by index, string to find by query) ['ENTER' to cancel]",
-		true);
+	char *option = NULL;
+	char *query = NULL;
+	char *next = NULL;
 
+	while (1) {
+		option = get_input_str(
+			"Search option ('index' to find by index | 'query' to find by query) ['ENTER' to cancel]: ",
+			true);
 
-	int pos = atoi(query);
-	if (pos < 1) {
-		// find by query
+		if (strlen(option) == 0) {
+			goto done;
+		}
 
-	} else {
-		// find by position
-		linked_list_insert_end(&result,
-				       linked_list_find_pos(book, pos)->data);
+		if (strcmp(option, "index") == 0
+		    || strcmp(option, "query") == 0) {
+			break;
+		}
 
-		linked_list_print(&result);
+		mfree(option);
 	}
 
-	char *next = get_input_str("Press 'ENTER' to continue...", true);
+	query = get_input_str("Query ['ENTER to cancel']: ", true);
 
+	if (strcmp(option, "index") == 0) {
+
+		int pos = atoi(query);
+		if (pos < 1)
+			goto done;
+
+		struct Node *node = linked_list_find_pos(book, pos - 1);
+		if (node != NULL) {
+			struct AddressEntry *address = address_entry_new(
+				node->data->name, node->data->surname,
+				node->data->email, node->data->phone);
+			linked_list_insert_first(&result, address);
+		}
+	} else if (strcmp(option, "query") == 0) {
+		linked_list_find_str(&result, book, query);
+	} else {
+		goto done;
+	}
+
+	linked_list_print(&result);
+
+	next = get_input_str("Press 'ENTER' to continue...", true);
+
+
+done:
 	linked_list_free(result);
-
+	mfree(option);
 	mfree(next);
 	mfree(query);
 }

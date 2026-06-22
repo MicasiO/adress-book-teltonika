@@ -1,6 +1,7 @@
 #include "../include/linked_list.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "../include/utils.h"
 
 
@@ -191,4 +192,26 @@ struct Node *linked_list_find_pos(struct Node **head, int pos)
 
 	return temp;
 }
-// struct Node **linked_list_find_str(struct Node **head);
+
+void linked_list_find_str(struct Node **result, struct Node **head, char *str)
+{
+
+	if (*head == NULL) {
+		return;
+	}
+
+	struct Node *temp = *head;
+	while (temp != NULL) {
+
+		if (strstr(temp->data->name, str)
+		    || strstr(temp->data->surname, str)
+		    || strstr(temp->data->email, str)
+		    || strstr(temp->data->phone, str)) {
+			struct AddressEntry *address = address_entry_new(
+				temp->data->name, temp->data->surname,
+				temp->data->email, temp->data->phone);
+			linked_list_insert_first(result, address);
+		}
+		temp = temp->next;
+	}
+}

@@ -22,7 +22,7 @@ void linked_list_delete_end(struct Node **head);
 void linked_list_print(struct Node **head);
 int linked_list_len(struct Node **head);
 struct Node *linked_list_find_pos(struct Node **head, int pos);
-struct Node **linked_list_find_str(struct Node **head, char *str);
+void linked_list_find_str(struct Node **result, struct Node **head, char *str);
 
 void linked_list_free(struct Node *head);
 
