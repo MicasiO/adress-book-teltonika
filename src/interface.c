@@ -231,7 +231,6 @@ static void get_find_input(struct Node **book)
 
 	next = get_input_str("Press 'ENTER' to continue...", true);
 
-
 done:
 	linked_list_free(result);
 	mfree(option);
