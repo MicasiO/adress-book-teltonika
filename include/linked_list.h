@@ -11,13 +11,20 @@ struct Node {
 struct Node *linked_list_create(struct AddressEntry *entry);
 
 void linked_list_insert_first(struct Node **head, struct AddressEntry *entry);
-void linked_list_insert_at(struct Node **head, struct AddressEntry *entry,
-			   int pos);
+
+// will return position that entry was inserted at; -1 on error
+int linked_list_insert_at(struct Node **head, struct AddressEntry *entry,
+			  int pos);
 void linked_list_insert_end(struct Node **head, struct AddressEntry *entry);
 
-void linked_list_delete_first(struct Node **head);
-void linked_list_delete_at(struct Node **head, int pos);
-void linked_list_delete_end(struct Node **head);
+// returns head ptr; NULL on error
+struct Node **linked_list_delete_first(struct Node **head);
+
+// will return position that entry was deleted at; -1 on error
+int linked_list_delete_at(struct Node **head, int pos);
+
+// returns head ptr; NULL on error
+struct Node **linked_list_delete_end(struct Node **head);
 
 void linked_list_print(struct Node **head);
 int linked_list_len(struct Node **head);

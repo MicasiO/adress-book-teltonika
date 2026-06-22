@@ -4,7 +4,7 @@ SRC = $(wildcard src/*.c)
 OBJ=$(SRC:%.c=%.o)
 OUT = addressbook
 
-CFLAGS= -g -Wall -fsanitize=address,undefined
+CFLAGS= -g -Wall 
 
 
 all: test

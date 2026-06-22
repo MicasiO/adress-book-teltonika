@@ -1,5 +1,6 @@
 #include "../include/interface.h"
 #include "../include/utils.h"
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -15,7 +16,7 @@ static const char *logo =
 	" \\__,_|\\__,_|\\__,_|_|  \\___|___|___|_.__/ \\___/ \\___/|_|\\_\\\n";
 
 
-static void show_controls();
+static void show_controls(void);
 static int get_command_input(struct Node **book);
 static int get_add_input(struct Node **book);
 static void get_delete_input(struct Node **book);
@@ -24,9 +25,9 @@ static void get_find_input(struct Node **book);
 static char *get_input_str(const char *prompt, bool allow_empty);
 
 
-void show_interface(struct Node **book)
+void show_interface(struct Node **book, volatile sig_atomic_t running)
 {
-	while (1) {
+	while (running) {
 		CLEAR_SCREEN();
 		printf(BOLD "%s\n\n" RESET, logo);
 
@@ -35,11 +36,11 @@ void show_interface(struct Node **book)
 
 		// quit program if 'quit' command used
 		if (!get_command_input(book))
-			break;
+			running = 0;
 	}
 }
 
-static void show_controls()
+static void show_controls(void)
 {
 	printf(ITALIC "\nCommands:\n" RESET);
 	printf("\"add\" - add an address\n");

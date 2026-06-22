@@ -1,6 +1,5 @@
 #include "../include/linked_list.h"
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include "../include/utils.h"
 
@@ -40,14 +39,14 @@ void linked_list_insert_end(struct Node **head, struct AddressEntry *entry)
 	temp->next = node;
 }
 
-void linked_list_insert_at(struct Node **head, struct AddressEntry *entry,
-			   int pos)
+int linked_list_insert_at(struct Node **head, struct AddressEntry *entry,
+			  int pos)
 {
 	struct Node *node = linked_list_create(entry);
 
 	if (pos == 0) {
 		linked_list_insert_first(head, entry);
-		return;
+		return 0;
 	}
 
 	struct Node *temp = *head;
@@ -57,35 +56,39 @@ void linked_list_insert_at(struct Node **head, struct AddressEntry *entry,
 	}
 
 	if (temp == NULL)
-		die("Linked list insert_at: position out of range\n");
+		return -1;
 
 	node->next = temp->next;
 	temp->next = node;
+
+	return pos;
 }
 
 
-void linked_list_delete_first(struct Node **head)
+struct Node **linked_list_delete_first(struct Node **head)
 {
 	if (*head == NULL)
-		die("Linked list delete_first: list is empty\n");
+		return NULL;
 
 	struct Node *temp = *head;
 	*head = temp->next;
 	address_entry_free(temp->data);
 	mfree(temp);
+
+	return head;
 }
 
-void linked_list_delete_end(struct Node **head)
+struct Node **linked_list_delete_end(struct Node **head)
 {
 	if (*head == NULL)
-		die("Linked list delete_end: list is empty\n");
+		return NULL;
 
 	struct Node *temp = *head;
 	if (temp->next == NULL) {
 		address_entry_free(temp->data);
 		mfree(temp);
 		*head = NULL;
-		return;
+		return head;
 	}
 
 	while (temp->next->next != NULL) {
@@ -95,17 +98,19 @@ void linked_list_delete_end(struct Node **head)
 	address_entry_free(temp->next->data);
 	mfree(temp->next);
 	temp->next = NULL;
+
+	return head;
 }
 
-void linked_list_delete_at(struct Node **head, int pos)
+int linked_list_delete_at(struct Node **head, int pos)
 {
 	if (*head == NULL)
-		die("Linked list delete_at: list is empty\n");
+		return -1;
 
 	struct Node *temp = *head;
 	if (pos == 0) {
 		linked_list_delete_first(head);
-		return;
+		return 0;
 	}
 
 	for (int i = 0; temp != NULL && i < pos - 1; i++) {
@@ -113,12 +118,14 @@ void linked_list_delete_at(struct Node **head, int pos)
 	}
 
 	if (temp == NULL || temp->next == NULL)
-		die("Linked list delete_at: position out of range\n");
+		return -1;
 
 	struct Node *next = temp->next->next;
 	address_entry_free(temp->next->data);
 	mfree(temp->next);
 	temp->next = next;
+
+	return pos;
 }
 
 void linked_list_free(struct Node *head)
