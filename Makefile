@@ -6,7 +6,6 @@ OUT = addressbook
 
 CFLAGS= -g -Wall 
 
-
 all: test
 
 test:

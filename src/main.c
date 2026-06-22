@@ -17,7 +17,6 @@ void signal_handler(int signum)
 
 int main(void)
 {
-
 	struct sigaction act;
 	bzero(&act, sizeof(act));
 
@@ -37,7 +36,7 @@ int main(void)
 
 	load_default_data(&data);
 
-	show_interface(&data, running);
+	show_interface(&data);
 
 	linked_list_free(data);
 	return EXIT_SUCCESS;

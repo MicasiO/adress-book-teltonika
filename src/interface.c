@@ -15,6 +15,7 @@ static const char *logo =
 	"| (_| | (_| | (_| | | |  __\\__ \\__ | |_) | (_) | (_) |   <\n"
 	" \\__,_|\\__,_|\\__,_|_|  \\___|___|___|_.__/ \\___/ \\___/|_|\\_\\\n";
 
+extern volatile sig_atomic_t running;
 
 static void show_controls(void);
 static int get_command_input(struct Node **book);
@@ -25,7 +26,7 @@ static void get_find_input(struct Node **book);
 static char *get_input_str(const char *prompt, bool allow_empty);
 
 
-void show_interface(struct Node **book, volatile sig_atomic_t running)
+void show_interface(struct Node **book)
 {
 	while (running) {
 		CLEAR_SCREEN();
@@ -56,7 +57,8 @@ static int get_command_input(struct Node **book)
 
 	printf("\n> ");
 	if (fgets(input, sizeof(input), stdin) == NULL) {
-		die("fgets");
+		running = 0;
+		return 0;
 	}
 
 	// remove newline or any trailing spaces for comfort,
@@ -85,29 +87,53 @@ static int get_add_input(struct Node **book)
 
 	printf(ITALIC "Add an address\n\n" RESET);
 
-	char *name = get_input_str("Name: ", false);
-	char *surname = get_input_str("Surname: ", false);
-	char *email = get_input_str("Email: ", false);
-	char *phone = get_input_str("Phone number: ", false);
+	char *name = NULL;
+	char *surname = NULL;
+	char *email = NULL;
+	char *phone = NULL;
 
-	struct AddressEntry *new_entry =
-		address_entry_new(name, surname, email, phone);
+	char *pos_str = NULL;
 
+	struct AddressEntry *new_entry = NULL;
+
+
+	name = get_input_str("Name: ", false);
+	if (!name)
+		goto cleanup;
+
+	surname = get_input_str("Surname: ", false);
+	if (!surname)
+		goto cleanup;
+
+	email = get_input_str("Email: ", false);
+	if (!email)
+		goto cleanup;
+
+	phone = get_input_str("Phone number: ", false);
+	if (!phone)
+		goto cleanup;
+
+	new_entry = address_entry_new(name, surname, email, phone);
 
 	int pos = -1;
-	while (pos < 1) {
-		char *pos_str = get_input_str(
+
+	pos_str = NULL;
+	while (pos < 1 && running) {
+		pos_str = get_input_str(
 			"Position of the list to add the address [range: 1-end] ('ENTER' to add to the end): ",
 			true);
+
+		if (!pos_str)
+			goto cleanup;
 
 		if (strlen(pos_str) == 0) {
 			pos = 0;
 			mfree(pos_str);
 			break;
+		} else {
+			pos = atoi(pos_str);
+			mfree(pos_str);
 		}
-
-		pos = atoi(pos_str);
-		mfree(pos_str);
 	}
 
 
@@ -117,11 +143,16 @@ static int get_add_input(struct Node **book)
 		linked_list_insert_at(book, new_entry, pos - 1);
 	}
 
-
+cleanup:
+	mfree(pos_str);
 	mfree(name);
 	mfree(surname);
 	mfree(email);
 	mfree(phone);
+
+	if (!running && new_entry != NULL) {
+		address_entry_free(new_entry);
+	}
 
 	return 0;
 }
@@ -140,6 +171,11 @@ static void get_delete_input(struct Node **book)
 		char *pos_str = get_input_str(
 			"Index of address to delete (or 'ALL' to delete the whole address book) ['ENTER' to cancel]: ",
 			true);
+
+		if (!pos_str) {
+			pos = -1;
+			break;
+		}
 
 		if (strlen(pos_str) == 0) {
 			pos = -1;
@@ -178,11 +214,8 @@ static void get_delete_input(struct Node **book)
 static void get_find_input(struct Node **book)
 {
 	CLEAR_SCREEN();
-
 	printf(BOLD "%s\n\n" RESET, logo);
-
 	printf(ITALIC "Find an address\n\n" RESET);
-
 
 	struct Node *result = NULL;
 
@@ -194,6 +227,10 @@ static void get_find_input(struct Node **book)
 		option = get_input_str(
 			"Search option ('index' to find by index | 'query' to find by query) ['ENTER' to cancel]: ",
 			true);
+
+		if (!option) {
+			goto done;
+		}
 
 		if (strlen(option) == 0) {
 			goto done;
@@ -208,9 +245,11 @@ static void get_find_input(struct Node **book)
 	}
 
 	query = get_input_str("Query ['ENTER to cancel']: ", true);
+	if (!query) {
+		goto done;
+	}
 
 	if (strcmp(option, "index") == 0) {
-
 		int pos = atoi(query);
 		if (pos < 1)
 			goto done;
@@ -246,13 +285,15 @@ static char *get_input_str(const char *prompt, bool allow_empty)
 	while (1) {
 		printf("%s", prompt);
 		if (fgets(input, MAX_INPUT_LEN, stdin) == NULL) {
-			die("fgets");
+			running = 0;
+			mfree(input);
+			return NULL;
 		}
 
 		if (strchr(input, '\n') == NULL) {
 			// flush the overflowed characters
 			int c;
-			while ((c = getchar() != '\n' && c != EOF)) {
+			while ((c = getchar() != '\n' && c != EOF && running)) {
 			}
 		}
 
@@ -265,6 +306,11 @@ static char *get_input_str(const char *prompt, bool allow_empty)
 		} else {
 			break;
 		}
+	}
+
+	if (!running) {
+		mfree(input);
+		return NULL;
 	}
 
 	return input;
