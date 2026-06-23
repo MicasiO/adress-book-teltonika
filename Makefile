@@ -6,7 +6,7 @@ SRC_DIR := ./src
 BUILD_DIR := ./build
 LIB_DIR := ./lib
 
-.PHONY: clean all src libs
+.PHONY: clean all src libs 
 
 all: src
 
