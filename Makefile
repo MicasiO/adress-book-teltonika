@@ -1,32 +1,25 @@
 CC := gcc
-CFLAGS := -g -Wall 
 
 RM := rm -rf
 
 SRC_DIR := ./src
 BUILD_DIR := ./build
+LIB_DIR := ./lib
 
-SRC := $(wildcard $(SRC_DIR)/*.c)
+.PHONY: clean all src libs
 
-OBJ := $(patsubst $(SRC_DIR)/%.c, $(BUILD_DIR)/%.o, $(SRC))
+all: src
 
-OUT := addressbook
+src: libs
+	$(MAKE) -C $(SRC_DIR)
 
-all: $(OUT)
+libs:
+	$(MAKE) -C $(LIB_DIR)
 
-$(OUT): $(OBJ)
-	$(CC) $(CFLAGS) $(OBJ) -o $(OUT)
-
-test:
-	$(CC) $(CFLAGS) $(SRC) -o $(OUT)
-
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
-	mkdir -p $(dir $@)
-	$(CC) $ $(CFLAGS) -c $< -o $@
-
-.PHONY: clean
 clean:
-	$(RM) $(BUILD_DIR) $(OUT) 
+	$(MAKE) -C $(LIB_DIR) clean
+	$(MAKE) -C $(SRC_DIR) clean
+	$(RM) $(BUILD_DIR) 
 
 
 
